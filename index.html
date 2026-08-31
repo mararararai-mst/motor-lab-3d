@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モーターの原理ラボ3D｜電流が磁界から受ける力（中2理科）</title>
+<meta name="description" content="U字形磁石の中のコイルが受ける力を3Dで確かめる教材。電流の向き・磁界の向きを入れかえると力の向きが変わる。整流子とブラシのはたらきも、外して確かめられる。中2理科 単元4-3 p.272-275。">
+<meta property="og:title" content="モーターの原理ラボ3D｜電流・磁界・力">
+<meta property="og:description" content="電流と磁界の向きを入れかえて力の向きを確かめ、整流子を外すとモーターが回り続けないことまで体験できる3D教材。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font-head:'Zen Maru Gothic','UD デジタル 教科書体 NK-R','Hiragino Maru Gothic ProN','BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif;
+    --cream:#fdf6ec; --ink:#5a4a3a;
+    --cur:#f0a020;   /* 電流＝金 */
+    --mag:#8657c9;   /* 磁界＝紫 */
+    --frc:#2ea06b;   /* 力＝緑 */
+  }
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);
+    font-family:var(--font-head);color:var(--ink);font-weight:500;}
+  canvas{display:block;touch-action:none;}
+  .panel{position:fixed;background:rgba(255,255,255,.93);border-radius:18px;
+    box-shadow:0 4px 14px rgba(90,74,58,.15);}
+  #topbar{top:12px;left:12px;padding:9px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  #topbar h1{margin:0;font-size:16px;font-weight:900;}
+  #topbar .pg{font-size:11px;opacity:.6;}
+  .tabs{display:flex;gap:5px;}
+  .tab{border:2px solid #e8ddcf;background:#fff;border-radius:999px;padding:5px 13px;
+    font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;}
+  .tab.on{background:#e8768f;border-color:#e8768f;color:#fff;}
+
+  #readout{top:70px;left:12px;padding:9px 16px;width:250px;}
+  #rdTitle{font-size:16px;font-weight:900;margin-bottom:4px;}
+  .row{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;
+    padding:3px 0;border-top:1px dashed #ebe0d0;}
+  .row:first-of-type{border-top:none;}
+  .row .k{opacity:.65;font-weight:700;}
+  .cur{color:#c9812e;} .mag{color:#7c4fc0;} .frc{color:#25865a;}
+  #rotRow{margin-top:5px;font-size:11.5px;opacity:.75;font-variant-numeric:tabular-nums;}
+
+  #ctrl{top:70px;right:12px;width:190px;padding:10px;display:flex;flex-direction:column;gap:6px;
+    max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:thin;}
+  #ctrl button{border:none;border-radius:12px;padding:8px 10px;font-family:var(--font-head);
+    font-size:13px;font-weight:700;color:#fff;cursor:pointer;text-align:left;flex:none;}
+  #ctrl button .st{float:right;opacity:.85;font-size:11px;}
+  #ctrl button.off{opacity:.45;}
+  #btnRun{background:#e8768f;} #btnCur{background:#f0a020;} #btnMag{background:#8657c9;}
+  #btnComm{background:#4f9ddb;} #btnB{background:#9c8fd6;} #btnI{background:#e0a020;}
+  #btnF{background:#2ea06b;} #btnFlem{background:#5f9ea0;} #btnOver{background:#c47ba0;}
+  #btnQuiz{background:#e86da0;} #btnView{background:#c9b8a4;}
+  .box{background:#faf3e7;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:700;flex:none;}
+  .box input{width:100%;accent-color:#e8768f;}
+  .box .v{float:right;color:#b5527a;}
+  .devbadge{display:inline-block;background:#ffe0ea;color:#c2426e;border-radius:6px;
+    font-size:9.5px;padding:1px 5px;margin-left:4px;vertical-align:1px;}
+
+  #infobar{left:12px;right:214px;bottom:12px;padding:10px 16px;font-size:13.5px;line-height:1.7;text-wrap:pretty;}
+  #infobar b{color:#c2588a;}
+
+  #quiz{left:50%;bottom:78px;transform:translateX(-50%);padding:14px 18px;max-width:560px;
+    text-align:center;display:none;}
+  #quiz .q{font-size:15.5px;font-weight:900;margin-bottom:10px;}
+  #quiz .opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  #quiz .opts button{border:none;border-radius:12px;padding:10px 18px;font-family:var(--font-head);
+    font-size:14.5px;font-weight:700;color:#fff;cursor:pointer;}
+  #quiz .ans{font-size:13.5px;line-height:1.75;margin-top:10px;display:none;text-align:left;text-wrap:pretty;}
+  #qClose{background:#c9b8a4;border:none;border-radius:12px;padding:9px 20px;margin-top:8px;
+    font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;cursor:pointer;display:none;}
+
+  #start{position:fixed;inset:0;background:rgba(253,246,236,.96);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:15px;z-index:10;padding:20px;}
+  #start h1{font-size:clamp(21px,4vw,32px);margin:0;color:#c2588a;font-weight:900;}
+  #start p{margin:0;font-size:15px;line-height:1.95;text-align:center;}
+  #start .three{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  #start .three span{border-radius:999px;padding:6px 18px;color:#fff;font-weight:900;font-size:14.5px;}
+  #start button{border:none;border-radius:999px;padding:14px 44px;font-family:var(--font-head);
+    font-size:19px;font-weight:900;color:#fff;background:#e8768f;cursor:pointer;box-shadow:0 6px 0 #c85a72;}
+  #start button:active{transform:translateY(4px);box-shadow:0 2px 0 #c85a72;}
+  #toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#fff;
+    border-radius:999px;padding:9px 22px;font-size:14px;font-weight:700;
+    box-shadow:0 4px 14px rgba(90,74,58,.2);opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;}
+  @media (max-height:700px){
+    #infobar{padding:7px 14px;font-size:12.5px;line-height:1.55;}
+    #topbar{padding:6px 12px;} #rdTitle{font-size:14px;}
+  }
+  @media (max-width:760px){
+    #ctrl{width:140px;padding:8px;gap:5px;top:64px;max-height:calc(100vh - 84px);}
+    #ctrl button{font-size:11.5px;padding:7px 8px;}
+    #ctrl button .st{font-size:9.5px;}
+    .box{font-size:10.5px;padding:5px 8px;}
+    #readout{width:170px;padding:7px 11px;top:60px;}
+    #rdTitle{font-size:13.5px;} .row{font-size:11px;}
+    #infobar{right:164px;font-size:11.5px;line-height:1.5;padding:7px 12px;}
+    #topbar{padding:5px 10px;} #topbar h1{font-size:13px;} #topbar .pg{display:none;}
+    .tab{font-size:11.5px;padding:4px 10px;}
+    #quiz{max-width:94vw;padding:11px 13px;} #quiz .q{font-size:13.5px;}
+    #quiz .opts button{font-size:13px;padding:8px 13px;}
+  }
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>⚙️ モーターの原理ラボ3D</h1>
+  <div class="three">
+    <span style="background:var(--cur)">電流</span>
+    <span style="background:var(--mag)">磁界</span>
+    <span style="background:var(--frc)">力</span>
+  </div>
+  <p>磁界の中のコイルに電流を流すと、コイルは<b>力</b>を受ける。<br>
+  向きを入れかえると、力の向きはどうなる？<br>
+  そして<b>整流子を外すと、モーターは回り続けるだろうか。</b></p>
+  <button id="startBtn">はじめる</button>
+</div>
+
+<div class="panel" id="topbar">
+  <h1>⚙️ モーターの原理ラボ3D</h1>
+  <div class="tabs">
+    <button class="tab on" data-mode="force">力の向き</button>
+    <button class="tab" data-mode="motor">モーターのしくみ</button>
+  </div>
+  <span class="pg">中2理科 p.272-275</span>
+</div>
+
+<div class="panel" id="readout">
+  <div id="rdTitle">力の向き</div>
+  <div class="row"><span class="k">電流の向き</span><span class="cur" id="rdCur">A→B</span></div>
+  <div class="row"><span class="k">磁界の向き</span><span class="mag" id="rdMag">N→S</span></div>
+  <div class="row"><span class="k">力の向き</span><span class="frc" id="rdFrc">上</span></div>
+  <div id="rotRow"></div>
+</div>
+
+<div class="panel" id="ctrl">
+  <button id="btnCur">🔁 電流の向きを逆に</button>
+  <button id="btnMag">🔁 磁界の向きを逆に</button>
+  <div class="box">電流の大きさ <span class="v" id="ampVal">1.0</span>A<br>
+    <input type="range" id="ampSlider" min="3" max="20" value="10" step="1"></div>
+  <button id="btnRun">▶ 回す <span class="st">停止中</span></button>
+  <button id="btnComm">🔌 整流子 <span class="st">ON</span></button>
+  <button id="btnB">🧲 磁界 <span class="st">ON</span></button>
+  <button id="btnI">⚡ 電流 <span class="st">ON</span></button>
+  <button id="btnF">💪 力 <span class="st">ON</span></button>
+  <button id="btnOver">🌀 磁界の重なり<span class="devbadge">発展</span> <span class="st">OFF</span></button>
+  <button id="btnFlem">🖐 左手の法則<span class="devbadge">発展</span> <span class="st">OFF</span></button>
+  <button id="btnQuiz">❓ たしかめクイズ</button>
+  <button id="btnView">🎥 視点リセット</button>
+</div>
+
+<div class="panel" id="infobar"><span id="infoText"></span></div>
+
+<div class="panel" id="quiz">
+  <div class="q" id="quizQ"></div>
+  <div class="opts" id="quizOpts"></div>
+  <div class="ans" id="quizAns"></div>
+  <button id="qClose">とじる</button>
+</div>
+<div id="toast"></div>
+
+<script src="three.min.js"></script>
+<script>
+'use strict';
+/* ==========================================================================
+   モーターの原理ラボ3D  c2-4-3-b（中2理科 単元4-3 p.272-275）
+   ・受ける力の向きは「電流の向きと磁界の向き」で決まる（p.274）
+   ・整流子とブラシが電流の向きを変え、一定の向きに回り続ける（p.274 図2）
+   ・絶縁部では電流が流れず、そのときの勢いで回り続ける（p.274 図2 イ）
+   ・磁界の重なり／フレミングの左手の法則は「発展・高校」（p.275）
+   座標系：磁界は x 方向、コイルの回転軸は z 軸、力は y 方向に出る
+   ========================================================================== */
+const TERMS = {
+  current:'電流', field:'磁界', force:'力',
+  commutator:'整流子', brush:'ブラシ', insul:'絶縁部',
+  coil:'コイル', magnet:'U字形磁石',
+  fleming:'フレミングの左手の法則'
+};
+const T = TERMS;
+
+/* ---------- 基本 ---------- */
+const VW = () => Math.max(1, innerWidth  || 1280);
+const VH = () => Math.max(1, innerHeight || 800);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(VW(), VH());
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xfdf6ec);
+const camera = new THREE.PerspectiveCamera(45, VW()/VH(), .1, 100);
+const camHome = {az:0.20, el:0.30, dist:8.6};
+let camAz=camHome.az, camEl=camHome.el, camDist=camHome.dist;
+const camTarget = new THREE.Vector3(0, 0.15, 0);
+
+scene.add(new THREE.HemisphereLight(0xfffaf0, 0xc9b8a4, 0.85));
+const sun = new THREE.DirectionalLight(0xfff2dc, 1.0);
+sun.position.set(4,9,6); sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-6; sun.shadow.camera.right=6;
+sun.shadow.camera.top=6; sun.shadow.camera.bottom=-6;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0xffd9a0, 0.3);
+rim.position.set(-5,3,-4); scene.add(rim);
+
+/* ---------- 寸法 ---------- */
+const COIL_R = 0.92;    // 回転軸から辺までの距離
+const COIL_L = 2.10;    // 軸方向（z）のコイル辺の長さ
+const MAG_X  = 2.05;    // 磁石の位置
+const COMM_Z = -1.62;   // 整流子の位置
+
+/* ---------- 状態 ---------- */
+const S = {
+  mode:'force',        // force | motor
+  curDir:1,            // 電流の向き +1/-1
+  magDir:1,            // 磁界の向き +1/-1（+1: N(-x)→S(+x) なので B は +x）
+  amp:1.0,
+  commutator:true,
+  running:false,
+  showB:true, showI:true, showF:true, showFlem:false, showOverlay:false,
+  theta:0,             // コイルの回転角（rad, モーターモード）
+  omega:0,
+  swing:0,             // 力の向きモードでのコイルの振れ
+  quiz:null
+};
+const INSUL_DEG = 11;   // 絶縁部の角度幅（片側）
+
+/* 磁界ベクトル（教科書：N極から出てS極に入る） */
+function fieldVec(){ return new THREE.Vector3(S.magDir, 0, 0); }
+/* 整流子を通したあとの、コイルを流れる実際の電流の向き（0なら流れていない） */
+function effectiveCurrent(){
+  if(S.mode==='force') return S.curDir;
+  const deg = (S.theta*180/Math.PI % 360 + 360) % 360;
+  const d90 = Math.min(Math.abs(deg-90), Math.abs(deg-270));
+  if(S.commutator && d90 < INSUL_DEG) return 0;         // 絶縁部：電流が流れない
+  if(!S.commutator) return S.curDir;                     // 整流子なし：向きは変わらない
+  return (deg < 90 || deg >= 270) ? S.curDir : -S.curDir; // 半回転ごとに切りかわる
+}
+/* z方向に伸びる2辺のうち「辺AB」の位置（もう一方は反対側） */
+function edgePos(sign){
+  const th = (S.mode==='motor') ? S.theta : S.swing;
+  return new THREE.Vector3(sign*COIL_R*Math.cos(th), sign*COIL_R*Math.sin(th), 0);
+}
+/* 辺が受ける力 F = I L × B （向きだけ使う） */
+function edgeForce(sign){
+  const I = effectiveCurrent();
+  if(I===0) return new THREE.Vector3(0,0,0);
+  const dir = new THREE.Vector3(0,0,sign*I);            // 電流の向き（±z）
+  return new THREE.Vector3().crossVectors(dir, fieldVec()).multiplyScalar(S.amp);
+}
+
+/* ---------- 材質 ---------- */
+const matCopper = new THREE.MeshStandardMaterial({color:0xc97b4a, roughness:.34, metalness:.62});
+const matSteel  = new THREE.MeshStandardMaterial({color:0xaeb8c2, roughness:.38, metalness:.7});
+const matN = new THREE.MeshStandardMaterial({color:0xd0304a, roughness:.5});
+const matS = new THREE.MeshStandardMaterial({color:0x2f6fc0, roughness:.5});
+const matYoke = new THREE.MeshStandardMaterial({color:0x9aa5b1, roughness:.55, metalness:.5});
+const matBrush = new THREE.MeshStandardMaterial({color:0x5a5f66, roughness:.7});
+const matInsul = new THREE.MeshStandardMaterial({color:0xf3ece0, roughness:.8});
+
+/* ---------- ラベル ---------- */
+function makeLabel(text, color, size, bold){
+  const fs=64, pad=8;
+  const c=document.createElement('canvas'); let g=c.getContext('2d');
+  g.font=(bold?'900 ':'700 ')+fs+'px "Zen Maru Gothic", sans-serif';
+  c.width=Math.ceil(g.measureText(text).width)+pad*2; c.height=fs+pad*2;
+  g=c.getContext('2d');
+  g.font=(bold?'900 ':'700 ')+fs+'px "Zen Maru Gothic", sans-serif';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.lineWidth=9; g.strokeStyle='rgba(253,246,236,.95)';
+  g.strokeText(text,c.width/2,c.height/2);
+  g.fillStyle=color; g.fillText(text,c.width/2,c.height/2);
+  const tx=new THREE.CanvasTexture(c); tx.minFilter=THREE.LinearFilter;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx, depthTest:false, transparent:true}));
+  const h=size||0.28; sp.scale.set(h*c.width/c.height, h, 1); sp.renderOrder=20;
+  return sp;
+}
+/* 矢印（+y向きに作り、あとで向ける） */
+function makeArrow(len, color, headR){
+  const g=new THREE.Group();
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(headR*0.38,headR*0.38,len,10),
+    new THREE.MeshStandardMaterial({color, roughness:.4}));
+  shaft.position.y=len/2;
+  const head=new THREE.Mesh(new THREE.ConeGeometry(headR, headR*2.1, 12),
+    new THREE.MeshStandardMaterial({color, roughness:.4}));
+  head.position.y=len+headR*1.05;
+  g.add(shaft,head); g.userData.len=len; g.userData.headR=headR;
+  return g;
+}
+function aimArrow(g, from, dir, len){
+  const d=dir.clone(); if(d.lengthSq()<1e-9){ g.visible=false; return; }
+  d.normalize();
+  g.visible=true; g.position.copy(from);
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d);
+  const s=len/g.userData.len; g.scale.set(1,s,1);
+}
+
+/* ---------- 台座 ---------- */
+{
+  const base=new THREE.Mesh(new THREE.BoxGeometry(6.0,0.16,2.8),
+    new THREE.MeshStandardMaterial({color:0xefe6d6, roughness:.92}));
+  base.position.y=-2.15; base.receiveShadow=true; scene.add(base);
+}
+
+/* ---------- U字形磁石 ---------- */
+const magnetGroup = new THREE.Group(); scene.add(magnetGroup);
+const poleL = new THREE.Mesh(new THREE.BoxGeometry(0.5,2.05,1.55), matN);
+const poleR = new THREE.Mesh(new THREE.BoxGeometry(0.5,2.05,1.55), matS);
+poleL.position.set(-MAG_X,0,0); poleR.position.set(MAG_X,0,0);
+poleL.castShadow=poleR.castShadow=true;
+const yoke = new THREE.Mesh(new THREE.BoxGeometry(MAG_X*2+0.5,0.3,0.9), matYoke);
+yoke.position.set(0,-1.18,0); yoke.castShadow=true;
+magnetGroup.add(poleL, poleR, yoke);
+const lblN = makeLabel('N','#d0304a',0.55,true), lblS = makeLabel('S','#2f6fc0',0.55,true);
+magnetGroup.add(lblN, lblS);
+
+/* ---------- 磁界の矢印 ---------- */
+const fieldGroup = new THREE.Group(); scene.add(fieldGroup);
+const fieldArrows = [];
+for(let iy=-1;iy<=1;iy++) for(let iz=-1;iz<=1;iz+=2){ // 磁界を表す矢印
+  const a = makeArrow(1.05, 0x8657c9, 0.09);
+  fieldGroup.add(a);
+  fieldArrows.push({mesh:a, y:iy*0.70, z:iz*0.62});
+}
+
+/* ---------- コイル ---------- */
+const coilGroup = new THREE.Group(); scene.add(coilGroup);
+{
+  const g = coilGroup;
+  // z方向の2辺（力を受ける辺）
+  for(const s of [1,-1]){
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.062,COIL_L,14), matCopper);
+    bar.rotation.x = Math.PI/2;
+    bar.position.set(s*COIL_R, 0, 0);
+    bar.castShadow = true;
+    bar.name = s>0 ? 'edgeAB' : 'edgeCD';
+    g.add(bar);
+  }
+  // 端の橋渡し（軸方向の両端）
+  for(const z of [COIL_L/2, -COIL_L/2]){
+    const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.062,COIL_R*2,14), matCopper);
+    cross.rotation.z = Math.PI/2;
+    cross.position.set(0,0,z);
+    cross.castShadow = true;
+    g.add(cross);
+  }
+  // コイルの面（向きを分かりやすくする薄い膜）
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(COIL_R*2, COIL_L),
+    new THREE.MeshStandardMaterial({color:0xe8b98a, roughness:.85,
+      transparent:true, opacity:0.20, side:THREE.DoubleSide}));
+  face.rotation.x = Math.PI/2;
+  face.rotation.z = Math.PI/2;
+  g.add(face);
+  // 回転軸
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,COIL_L+1.35,10),
+    new THREE.MeshStandardMaterial({color:0x8f99a3, roughness:.5, metalness:.6}));
+  shaft.rotation.x = Math.PI/2;
+  g.add(shaft);
+}
+const lblAB = makeLabel('辺AB','#a5622f',0.26), lblCD = makeLabel('辺CD','#a5622f',0.26);
+scene.add(lblAB, lblCD);
+
+/* ---------- 整流子とブラシ ---------- */
+const commGroup = new THREE.Group(); scene.add(commGroup);
+const commHalf = [];
+{
+  for(const [i,mat] of [[0,matCopper],[1,matCopper]]){
+    const half = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.34,0.34,0.52,26,1,false, i*Math.PI + 0.10, Math.PI - 0.20), mat);
+    half.rotation.x = Math.PI/2;
+    half.position.z = COMM_Z;
+    half.castShadow = true;
+    commGroup.add(half);
+    commHalf.push(half);
+  }
+  // 絶縁部（すきま）を見せる薄い板
+  for(const rot of [0, Math.PI]){
+    const ins = new THREE.Mesh(new THREE.BoxGeometry(0.70,0.07,0.53), matInsul);
+    ins.position.z = COMM_Z; ins.rotation.z = rot;
+    commGroup.add(ins);
+  }
+}
+const brushGroup = new THREE.Group(); scene.add(brushGroup);
+{
+  for(const sgn of [1,-1]){
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.2,0.36,0.44), matBrush);
+    b.position.set(0, sgn*0.53, COMM_Z);
+    b.castShadow = true;
+    brushGroup.add(b);
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.6,10), matSteel);
+    wire.position.set(0, sgn*0.99, COMM_Z);
+    brushGroup.add(wire);
+  }
+}
+const lblComm = makeLabel(T.commutator,'#a5622f',0.25);
+const lblBrush= makeLabel(T.brush,'#5a5f66',0.25);
+const lblInsul= makeLabel(T.insul,'#b06a00',0.24);
+scene.add(lblComm, lblBrush, lblInsul);
+
+/* ---------- 電流の矢印（コイル上を流れる） ---------- */
+const curGroup = new THREE.Group(); scene.add(curGroup);
+const curArrows = [];
+for(let i=0;i<8;i++){
+  const a = makeArrow(0.30, 0xf0a020, 0.088);
+  curGroup.add(a); curArrows.push({mesh:a, off:i/8});
+}
+
+/* ---------- 力の矢印 ---------- */
+const forceGroup = new THREE.Group(); scene.add(forceGroup);
+const forceAB = makeArrow(0.9, 0x2ea06b, 0.135);
+const forceCD = makeArrow(0.9, 0x2ea06b, 0.135);
+forceGroup.add(forceAB, forceCD);
+const lblFab = makeLabel('力','#25865a',0.26), lblFcd = makeLabel('力','#25865a',0.26);
+scene.add(lblFab, lblFcd);
+
+/* ---------- 発展：磁界の重なり（強められる側／弱められる側） ---------- */
+const overlayGroup = new THREE.Group(); scene.add(overlayGroup);
+const overStrong = makeLabel('磁界が強い','#c2426e',0.25);
+const overWeak   = makeLabel('磁界が弱い','#5f7fa0',0.25);
+overlayGroup.add(overStrong, overWeak);
+const overRings = [];
+for(const s of [1,-1]){
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42,0.028,8,30),
+    new THREE.MeshStandardMaterial({color:0xd98cb0, roughness:.5, transparent:true, opacity:.9}));
+  overlayGroup.add(ring); overRings.push({mesh:ring, s});
+}
+
+/* ---------- 発展：フレミングの左手 ---------- */
+const flemGroup = new THREE.Group(); scene.add(flemGroup);
+const flemF = makeArrow(0.8, 0x2ea06b, 0.11);
+const flemB = makeArrow(0.8, 0x8657c9, 0.11);
+const flemI = makeArrow(0.8, 0xf0a020, 0.11);
+const flemLF = makeLabel('親指＝力','#25865a',0.23);
+const flemLB = makeLabel('人差し指＝磁界','#7c4fc0',0.23);
+const flemLI = makeLabel('中指＝電流','#c9812e',0.23);
+flemGroup.add(flemF, flemB, flemI, flemLF, flemLB, flemLI);
+
+/* ---------- 音 ---------- */
+let actx=null;
+function ensureAudio(){ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); }
+function blip(f,d,g0,type){
+  if(!actx) return;
+  const t0=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+  o.type=type||'sine'; o.frequency.value=f;
+  g.gain.setValueAtTime(g0,t0); g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0+d+0.05);
+}
+function ding(){ blip(1320,0.45,0.14); blip(1980,0.35,0.05); }
+function buzz(){ blip(170,0.24,0.11,'square'); }
+function click(){ blip(660,0.07,0.07,'triangle'); }
+
+/* ---------- UI ---------- */
+const $ = id=>document.getElementById(id);
+function toast(m){ const e=$('toast'); e.textContent=m; e.style.opacity=1;
+  clearTimeout(toast._t); toast._t=setTimeout(()=>e.style.opacity=0,2300); }
+const INFO = {
+  force:`磁界の中の${T.coil}に${T.current}を流すと、${T.coil}は${T.force}を受ける。`
+       +`受ける${T.force}の向きは、<b>${T.current}の向きと${T.field}の向きによって決まる</b>。`
+       +`どちらか一方を逆にすると${T.force}も逆になり、<b>両方を逆にするともとにもどる</b>。`,
+  motor:`${T.commutator}と${T.brush}のはたらきで、${T.coil}に流れる${T.current}の向きを変え、`
+       +`上部と下部で逆向きの${T.force}を受けるようにして、<b>常に一定の向きに回転し続ける</b>。`
+       +`${T.insul}では${T.current}が流れないので${T.force}ははたらかず、<b>そのときの勢いで回り続ける</b>。`
+};
+function refreshReadout(){
+  const I = effectiveCurrent();
+  $('rdCur').textContent = I===0 ? '流れていない（'+T.insul+'）' : (I>0 ? 'A→B の向き' : 'B→A の向き');
+  $('rdMag').textContent = S.magDir>0 ? 'N→S（左→右）' : 'N→S（右→左）';
+  const f = edgeForce(1);
+  $('rdFrc').textContent = (f.lengthSq()<1e-9) ? '受けていない'
+    : (f.y>0 ? '辺ABは 上むき' : '辺ABは 下むき');
+  if(S.mode==='motor'){
+    const deg=(S.theta*180/Math.PI%360+360)%360;
+    $('rotRow').innerHTML = `回転角 <b>${deg.toFixed(0)}</b>°　速さ <b>${Math.abs(S.omega).toFixed(1)}</b>`;
+  }else{
+    $('rotRow').innerHTML = S.amp>=1.5 ? '電流を大きくすると力も大きい' : '';
+  }
+}
+
+/* ---------- シーン更新 ---------- */
+function updateScene(dt){
+  const B = fieldVec();
+  const I = effectiveCurrent();
+  const th = (S.mode==='motor') ? S.theta : S.swing;
+
+  // 磁石の左右（磁界の向き）
+  poleL.material = S.magDir>0 ? matN : matS;
+  poleR.material = S.magDir>0 ? matS : matN;
+  lblN.position.set((S.magDir>0?-1:1)*(MAG_X+0.18), 1.35, 0);
+  lblS.position.set((S.magDir>0? 1:-1)*(MAG_X+0.18), 1.35, 0);
+
+  // 磁界の矢印
+  fieldGroup.visible = S.showB;
+  if(S.showB){
+    for(const fa of fieldArrows){
+      const from = new THREE.Vector3(-1.62*S.magDir, fa.y, fa.z);
+      aimArrow(fa.mesh, from, B, 1.05);
+    }
+  }
+  // コイルの回転
+  coilGroup.rotation.z = th;
+  commGroup.rotation.z = th;
+  commGroup.visible = (S.mode==='motor');
+  brushGroup.visible = (S.mode==='motor');
+  lblComm.visible = lblBrush.visible = lblInsul.visible = (S.mode==='motor');
+  if(S.mode==='motor'){
+    lblComm.position.set(0.78, -0.62, COMM_Z);
+    lblBrush.position.set(-0.78, 0.95, COMM_Z);
+    lblInsul.position.set(0.0, 0.0, COMM_Z-0.45);
+    lblInsul.material.opacity = (I===0) ? 1 : 0.28;
+  }
+  // 辺のラベル
+  const pAB = edgePos(1), pCD = edgePos(-1);
+  lblAB.position.copy(pAB).add(new THREE.Vector3(0,0.30,COIL_L/2+0.28));
+  lblCD.position.copy(pCD).add(new THREE.Vector3(0,0.30,COIL_L/2+0.28));
+
+  // 電流の矢印（コイルの周りを流れる）
+  curGroup.visible = S.showI && I!==0;
+  if(curGroup.visible){
+    for(const ca of curArrows){
+      let u = (ca.off + curPhase) % 1; if(u<0) u+=1;
+      // コイル1周を4区間に分ける（辺AB → 橋 → 辺CD → 橋）
+      const seg = Math.floor(u*4), t2 = (u*4)%1;
+      let pos, dir;
+      const c = Math.cos(th), s2 = Math.sin(th);
+      const rot = v => new THREE.Vector3(v.x*c - v.y*s2, v.x*s2 + v.y*c, v.z);
+      if(seg===0){        // 辺AB：+z方向
+        pos = rot(new THREE.Vector3(COIL_R, 0, -COIL_L/2 + t2*COIL_L));
+        dir = rot(new THREE.Vector3(0,0,1));
+      }else if(seg===1){  // 端をわたる
+        pos = rot(new THREE.Vector3(COIL_R - t2*2*COIL_R, 0, COIL_L/2));
+        dir = rot(new THREE.Vector3(-1,0,0));
+      }else if(seg===2){  // 辺CD：-z方向
+        pos = rot(new THREE.Vector3(-COIL_R, 0, COIL_L/2 - t2*COIL_L));
+        dir = rot(new THREE.Vector3(0,0,-1));
+      }else{
+        pos = rot(new THREE.Vector3(-COIL_R + t2*2*COIL_R, 0, -COIL_L/2));
+        dir = rot(new THREE.Vector3(1,0,0));
+      }
+      if(I<0) dir.negate();
+      aimArrow(ca.mesh, pos, dir, 0.30);
+    }
+  }
+
+  // 力の矢印
+  const fAB = edgeForce(1), fCD = edgeForce(-1);
+  const hasF = fAB.lengthSq()>1e-9;
+  forceGroup.visible = S.showF && hasF;
+  lblFab.visible = lblFcd.visible = S.showF && hasF;
+  if(forceGroup.visible){
+    const len = 0.55 + 0.45*Math.min(S.amp,2);
+    aimArrow(forceAB, pAB, fAB, len);
+    aimArrow(forceCD, pCD, fCD, len);
+    lblFab.position.copy(pAB).addScaledVector(fAB.clone().normalize(), len+0.24);
+    lblFcd.position.copy(pCD).addScaledVector(fCD.clone().normalize(), len+0.24);
+  }
+
+  // 発展：磁界の重なり（p.275）
+  overlayGroup.visible = S.showOverlay && hasF;
+  if(overlayGroup.visible){
+    // 力の向きと逆側が「強い」（強い方から弱い方へ力を受ける）
+    const n = fAB.clone().normalize();
+    overStrong.position.copy(pAB).addScaledVector(n,-0.52).add(new THREE.Vector3(0.30,0,1.32));
+    overWeak.position.copy(pAB).addScaledVector(n, 0.52).add(new THREE.Vector3(0.30,0,1.32));
+    for(const r of overRings){
+      r.mesh.position.copy(edgePos(r.s));
+      r.mesh.rotation.set(Math.PI/2,0,0);
+      r.mesh.scale.setScalar(0.85 + 0.15*Math.sin(perfT*3));
+    }
+  }
+  // 発展：フレミングの左手
+  flemGroup.visible = S.showFlem && hasF;
+  if(flemGroup.visible){
+    const o = new THREE.Vector3(-0.15, -1.30, 1.35);
+    const L = 0.62;
+    aimArrow(flemF, o, fAB, L);
+    aimArrow(flemB, o, B, L);
+    aimArrow(flemI, o, new THREE.Vector3(0,0,I>=0?1:-1), L);
+    flemLF.position.copy(o).addScaledVector(fAB.clone().normalize(), L+0.26);
+    flemLB.position.copy(o).addScaledVector(B, L+0.34);
+    flemLI.position.copy(o).addScaledVector(new THREE.Vector3(0,0,I>=0?1:-1), L+0.26);
+  }
+  refreshReadout();
+}
+
+/* ---------- 物理（モーターモード） ---------- */
+const INERTIA = 1.0, FRICTION = 0.55;
+function stepPhysics(dt){
+  if(S.mode!=='motor'){
+    // 力の向きモード：受けた力の向きにコイルが振れる（実験7）
+    const f = edgeForce(1);
+    const target = Math.max(-0.62, Math.min(0.62, f.y*0.42));
+    S.swing += (target - S.swing) * Math.min(1, dt*4.5);
+    return;
+  }
+  if(!S.running) return;
+  // トルク τ = Σ (r × F) の z成分
+  const pAB=edgePos(1), fAB=edgeForce(1), pCD=edgePos(-1), fCD=edgeForce(-1);
+  const tau = (pAB.x*fAB.y - pAB.y*fAB.x) + (pCD.x*fCD.y - pCD.y*fCD.x);
+  S.omega += (tau/INERTIA - FRICTION*S.omega) * dt;
+  S.theta += S.omega * dt;
+  if(S.theta > Math.PI*2) S.theta -= Math.PI*2;
+  if(S.theta < 0) S.theta += Math.PI*2;
+}
+
+/* ---------- ラベルの自動退避 ---------- */
+const LABEL_ORDER = [];
+function registerLabels(){
+  LABEL_ORDER.length = 0;
+  [lblAB, lblCD, lblFab, lblFcd, lblN, lblS, lblComm, lblBrush, lblInsul,
+   overStrong, overWeak, flemLF, flemLB, flemLI]
+    .forEach(sp=>{ sp.material.transparent=true; sp.userData.op=1; LABEL_ORDER.push(sp); });
+}
+let panelRects=[];
+function refreshPanelRects(){
+  panelRects = ['topbar','readout','ctrl','infobar'].map(id=>{
+    const el=$(id); if(!el || el.style.display==='none') return null;
+    const r=el.getBoundingClientRect();
+    return (r.width>0&&r.height>0)?{x:r.left,y:r.top,w:r.width,h:r.height}:null;
+  }).filter(Boolean);
+}
+const _cr=new THREE.Vector3(),_cu=new THREE.Vector3(),_cf=new THREE.Vector3();
+function labelRect(sp,W,H){
+  const c=sp.getWorldPosition(new THREE.Vector3()).project(camera);
+  const wp=sp.getWorldPosition(new THREE.Vector3());
+  const r=wp.clone().addScaledVector(_cr,sp.scale.x/2).project(camera);
+  const u=wp.clone().addScaledVector(_cu,sp.scale.y/2).project(camera);
+  const cx=(c.x*.5+.5)*W, cy=(-c.y*.5+.5)*H;
+  const hw=Math.abs((r.x*.5+.5)*W-cx), hh=Math.abs((-u.y*.5+.5)*H-cy);
+  return {x:cx-hw,y:cy-hh,w:2*hw,h:2*hh,behind:c.z>1};
+}
+function boxOverlap(a,b){
+  const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
+  const h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+  return Math.max(0,w)*Math.max(0,h);
+}
+function updateLabelVisibility(dt){
+  const W=renderer.domElement.clientWidth||VW(), H=renderer.domElement.clientHeight||VH();
+  camera.matrixWorld.extractBasis(_cr,_cu,_cf);
+  const placed=[];
+  for(const sp of LABEL_ORDER){
+    if(!sp.visible){ sp.userData.op=0; sp.material.opacity=0; continue; }
+    const r=labelRect(sp,W,H);
+    const ok = !r.behind && r.x>=0 && r.y>=0 && r.x+r.w<=W && r.y+r.h<=H
+      && !panelRects.some(p=>boxOverlap(r,p)>6)
+      && !placed.some(q=>boxOverlap(r,q)>6);
+    sp.userData.op += ((ok?1:0)-sp.userData.op)*Math.min(1,dt*9);
+    sp.material.opacity = sp.userData.op;
+    if(ok) placed.push(r);
+  }
+}
+
+/* ---------- モード ---------- */
+function setMode(m){
+  closeQuiz();
+  S.mode = m;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.mode===m));
+  $('rdTitle').textContent = (m==='force') ? '力の向き' : 'モーターのしくみ';
+  $('infoText').innerHTML = INFO[m];
+  const motorOnly = (m==='motor');
+  $('btnRun').style.display  = motorOnly ? '' : 'none';
+  $('btnComm').style.display = motorOnly ? '' : 'none';
+  if(!motorOnly){ S.running=false; S.omega=0; S.theta=0; }
+  S.swing = 0;
+  updateScene(0);
+}
+
+/* ---------- ボタン ---------- */
+$('btnCur').onclick = ()=>{ ensureAudio(); click(); S.curDir*=-1;
+  toast(T.current+'の向きを逆にした'); updateScene(0); };
+$('btnMag').onclick = ()=>{ ensureAudio(); click(); S.magDir*=-1;
+  toast(T.field+'の向きを逆にした（磁石の極を入れかえ）'); updateScene(0); };
+$('ampSlider').oninput = function(){
+  S.amp = +this.value/10; $('ampVal').textContent = S.amp.toFixed(1); updateScene(0);
+};
+$('btnRun').onclick = function(){
+  ensureAudio(); click();
+  S.running = !S.running;
+  this.querySelector('.st').textContent = S.running?'回転中':'停止中';
+  this.classList.toggle('off', !S.running);
+  if(S.running && Math.abs(S.omega)<0.01 && Math.abs(Math.cos(S.theta))<0.05){
+    S.theta += 0.12;   // ちょうど力が0の位置なら少しずらして始める
+  }
+};
+$('btnComm').onclick = function(){
+  S.commutator = !S.commutator;
+  this.querySelector('.st').textContent = S.commutator?'ON':'OFF';
+  this.classList.toggle('off', !S.commutator);
+  toast(S.commutator ? T.commutator+'を取りつけた' : T.commutator+'を外した（どうなる？）');
+  updateScene(0);
+};
+function mkToggle(id, key, on, off){
+  $(id).onclick = function(){
+    S[key] = !S[key];
+    this.querySelector('.st').textContent = S[key]?'ON':'OFF';
+    this.classList.toggle('off', !S[key]);
+    if(S[key] && on) toast(on); else if(!S[key] && off) toast(off);
+    updateScene(0);
+  };
+}
+mkToggle('btnB','showB'); mkToggle('btnI','showI'); mkToggle('btnF','showF');
+mkToggle('btnOver','showOverlay','磁界が強い側から弱い側へ力を受ける（発展）');
+mkToggle('btnFlem','showFlem',T.fleming+'（発展・高校）');
+$('btnView').onclick = ()=>{ camAz=camHome.az; camEl=camHome.el; userZoomed=false; autoFit(); };
+$('startBtn').onclick = ()=>{ ensureAudio(); $('start').style.display='none'; };
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{ ensureAudio(); click(); setMode(t.dataset.mode); };
+});
+
+/* ---------- クイズ ---------- */
+const QUIZ = [
+  {q:`${T.current}の向きだけを逆にすると、コイルが受ける${T.force}の向きはどうなる？`,
+   mode:'force', opts:['逆になる','変わらない','０になる','2倍になる'], ans:0,
+   exp:`受ける${T.force}の向きは<b>${T.current}の向きと${T.field}の向き</b>で決まる。片方だけ逆にすると${T.force}も逆になる。`},
+  {q:`${T.field}の向きだけを逆にする（磁石の極を入れかえる）と、${T.force}の向きは？`,
+   mode:'force', opts:['逆になる','変わらない','０になる','半分になる'], ans:0,
+   exp:`${T.field}の向きを逆にしても${T.force}は逆になる。実験7でも磁石の向きを変えて確かめている。`},
+  {q:`${T.current}の向きと${T.field}の向きを<b>両方とも</b>逆にすると、${T.force}の向きは？`,
+   mode:'force', opts:['もとにもどる','逆になる','０になる','決まらない'], ans:0,
+   exp:`両方を逆にすると<b>もとにもどる</b>。逆を2回かけたので打ち消し合う。`},
+  {q:`${T.commutator}を外してモーターを回すと、どうなる？`,
+   mode:'motor', opts:['回り続けない（ゆれて止まる）','速く回り続ける','逆に回り続ける','変わらない'], ans:0,
+   exp:`${T.commutator}がないと半回転したところで${T.force}の向きが逆になり、<b>回り続けられずにゆれて止まる</b>。だから${T.commutator}と${T.brush}が必要。`},
+  {q:`${T.insul}にきて${T.current}が流れていないとき、コイルはなぜ回り続けられる？`,
+   mode:'motor', opts:['それまでの勢いがあるから','磁石が押しているから','電流が逆に流れるから','摩擦がないから'], ans:0,
+   exp:`${T.insul}では${T.current}が流れないので${T.force}ははたらかない。それでも<b>そのときの勢い</b>で回り続ける（教科書p.274 図2 イ）。`},
+  {q:'4つのうち、モーターが力を受けている辺はどこ？',
+   mode:'motor', opts:['磁界の中にある2つの辺','コイル全体','軸の部分','ブラシ'], ans:0,
+   exp:`${T.field}の中で${T.current}が流れている<b>辺ABと辺CD</b>が${T.force}を受ける。上部と下部で逆向きなので回転する。`},
+];
+let quizPool=[];
+function startQuiz(){
+  if(quizPool.length===0) quizPool = QUIZ.map((_,i)=>i).sort(()=>Math.random()-0.5);
+  const q = QUIZ[quizPool.pop()];
+  // モード切替は setMode→closeQuiz で状態を消すので、S.quiz を入れる前に済ませる
+  if(q.mode && q.mode!==S.mode) setMode(q.mode);
+  S.quiz = {q, done:false};
+  S.running=false;
+  $('btnRun').querySelector('.st').textContent='停止中'; $('btnRun').classList.add('off');
+  $('quizQ').innerHTML = q.q;
+  const opts=$('quizOpts'); opts.innerHTML='';
+  q.opts.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.style.background=['#e8768f','#4f9ddb','#6cc9a0','#e0a020'][i%4];
+    b.onclick=()=>answerQuiz(i);
+    opts.appendChild(b);
+  });
+  $('quizAns').style.display='none'; opts.style.display='flex';
+  $('qClose').style.display='none'; $('quiz').style.display='block';
+}
+function answerQuiz(i){
+  if(!S.quiz||S.quiz.done) return;
+  S.quiz.done=true;
+  const ok = i===S.quiz.q.ans;
+  const el=$('quizAns');
+  el.innerHTML = (ok?'⭕ <b>せいかい！</b><br>':'❌ <b>ざんねん…</b> 正解は「'+S.quiz.q.opts[S.quiz.q.ans]+'」<br>') + S.quiz.q.exp;
+  el.style.display='block';
+  $('quizOpts').style.display='none';
+  $('qClose').style.display='inline-block';
+  ok?ding():buzz();
+}
+function closeQuiz(){ S.quiz=null; $('quiz').style.display='none'; }
+$('qClose').onclick = closeQuiz;
+$('btnQuiz').onclick = ()=>{ ensureAudio(); startQuiz(); };
+
+/* ---------- カメラ操作 ---------- */
+let dragging=false,lastX=0,lastY=0;
+const touches=new Map(); let pinchPrev=0;
+function pinchSpan(){ const a=[...touches.values()];
+  return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); }
+function setDist(d){ camDist=Math.max(4.5,Math.min(20,d)); }
+let userZoomed=false;
+const FIT_H=6.6, FIT_W=7.2;
+function autoFit(){
+  if(userZoomed) return;
+  const vh=2*Math.tan(camera.fov*Math.PI/360);
+  const asp=(isFinite(camera.aspect)&&camera.aspect>0)?camera.aspect:VW()/VH();
+  const d=Math.max(camHome.dist, FIT_H/vh, FIT_W/(vh*Math.max(asp,0.35)));
+  if(isFinite(d)) camDist=Math.min(20,d);
+}
+renderer.domElement.addEventListener('pointerdown', e=>{
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size===1){ dragging=true; lastX=e.clientX; lastY=e.clientY; }
+  else { dragging=false; pinchPrev=pinchSpan(); }
+});
+function endPointer(e){ touches.delete(e.pointerId); dragging=false; pinchPrev=0; }
+addEventListener('pointerup', endPointer);
+addEventListener('pointercancel', endPointer);
+addEventListener('pointermove', e=>{
+  if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size>=2){
+    const d=pinchSpan();
+    if(pinchPrev>0&&d>0){ setDist(camDist*(pinchPrev/d)); userZoomed=true; }
+    pinchPrev=d; return;
+  }
+  if(!dragging) return;
+  camAz = Math.max(-1.4, Math.min(1.4, camAz - (e.clientX-lastX)*0.006));
+  camEl = Math.max(-0.15, Math.min(1.0, camEl + (e.clientY-lastY)*0.005));
+  lastX=e.clientX; lastY=e.clientY;
+});
+addEventListener('wheel', e=>{ setDist(camDist+e.deltaY*0.004); userZoomed=true; });
+addEventListener('resize', ()=>{
+  camera.aspect=VW()/VH(); camera.updateProjectionMatrix();
+  renderer.setSize(VW(),VH()); autoFit(); refreshPanelRects();
+});
+
+/* ---------- メインループ ---------- */
+const clock=new THREE.Clock();
+let perfT=0, curPhase=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05);
+  perfT+=dt;
+  const I=effectiveCurrent();
+  curPhase = (curPhase + dt*0.42*S.amp*(I>=0?1:-1)) % 1;
+  stepPhysics(dt);
+  updateScene(dt);
+  updateLabelVisibility(dt);
+  camera.position.set(
+    camTarget.x + camDist*Math.cos(camEl)*Math.sin(camAz),
+    camTarget.y + camDist*Math.sin(camEl),
+    camTarget.z + camDist*Math.cos(camEl)*Math.cos(camAz));
+  camera.lookAt(camTarget);
+  renderer.render(scene,camera);
+}
+
+/* ---------- 初期化 ---------- */
+const params=new URLSearchParams(location.search);
+if(params.get('skip')==='1') $('start').style.display='none';
+if(params.get('mode')==='motor') setMode('motor'); else setMode('force');
+if(params.get('cur')==='-1') S.curDir=-1;
+if(params.get('mag')==='-1') S.magDir=-1;
+if(params.get('comm')==='0') $('btnComm').click();
+if(params.get('run')==='1'){ S.running=true;
+  $('btnRun').querySelector('.st').textContent='回転中'; }
+else $('btnRun').classList.add('off');
+if(params.get('flem')==='1') $('btnFlem').click();
+if(params.get('over')==='1') $('btnOver').click();
+if(params.get('quiz')==='1') setTimeout(startQuiz,300);
+registerLabels();
+refreshPanelRects();
+autoFit();
+updateScene(0);
+animate();
+</script>
+</body>
+</html>
