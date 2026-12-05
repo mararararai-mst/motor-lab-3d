@@ -160,6 +160,7 @@
 <div id="toast"></div>
 
 <script src="three.min.js"></script>
+<script>/* 色の数字（sRGB）を明るさの量に直してから使う。r147 の既定のままだと画面用の変換と二重になり白っぽく薄まる（2026-12-05） */ THREE.ColorManagement.legacyMode=false;</script>
 <script>
 'use strict';
 /* ==========================================================================
